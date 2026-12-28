@@ -1,129 +1,53 @@
 <!doctype html>
 <html lang="tr">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#142b45">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="Fatura Takip">
-<link rel="manifest" href="manifest.json">
-<title>Fatura Takip</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#142b45"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="Fatura Takip">
+<link rel="manifest" href="manifest.json"><title>Fatura Takip V2</title>
 <style>
-:root{--navy:#142b45;--blue:#2463eb;--bg:#f3f6fa;--ink:#172435;--muted:#687789;--line:#dce3eb;--green:#147d52}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
-header{background:var(--navy);color:white;padding:calc(18px + env(safe-area-inset-top)) 18px 20px}
-header h1{font-size:22px;margin:0 0 5px}header p{margin:0;color:#c8d5e4;font-size:13px}
-main{max-width:760px;margin:auto;padding:16px 14px 40px}
-.panel{background:white;border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px;box-shadow:0 3px 12px #142b4508}
-.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat{background:#f6f8fb;border-radius:12px;padding:12px}.stat b{display:block;font-size:23px;color:var(--navy)}.stat span{font-size:12px;color:var(--muted)}
-h2{font-size:17px;margin:0 0 12px}.hint{font-size:13px;color:var(--muted);line-height:1.45}
-button{border:0;border-radius:11px;padding:13px 15px;font-size:15px;font-weight:650;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px}
-.primary{background:var(--blue);color:white;width:100%}.secondary{background:#edf2f8;color:var(--navy)}.green{background:var(--green);color:white;width:100%}.danger{background:#fff0f0;color:#a32626}
-input,select,textarea{width:100%;border:1px solid var(--line);border-radius:9px;padding:11px;font:inherit;background:white;color:var(--ink)}
-label{font-size:12px;font-weight:650;color:#526174;display:block;margin:10px 0 5px}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}
-#file{display:none}.progress{height:7px;background:#e8edf4;border-radius:20px;overflow:hidden;margin-top:10px}.bar{height:100%;width:0;background:var(--blue);transition:width .2s}
-#status{font-size:13px;color:var(--muted);margin-top:9px;min-height:18px}
-.invoice{border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:9px}.invoice strong{display:block}.invoice small{color:var(--muted)}
-#preview{max-width:100%;max-height:180px;border-radius:8px;margin-top:10px;display:none}
-#editor{display:none}
-@media(min-width:600px){main{padding-top:22px}}
-</style>
-</head>
-<body>
-<header><h1>Fatura Takip</h1><p>Faturalarını tara, bilgileri kontrol et, Excel'e aktar.</p></header>
-<main>
-<section class="panel"><div class="stats">
-<div class="stat"><b id="count">0</b><span>Eklenen fatura</span></div>
-<div class="stat"><b id="sum">0,00</b><span>Toplam tutar (para birimleri karışabilir)</span></div>
-</div></section>
-
-<section class="panel">
-<h2>Yeni fatura ekle</h2>
-<p class="hint">Faturanın tamamı görünecek şekilde fotoğraf çek veya galeriden görsel seç. Net, düz ve iyi aydınlatılmış fotoğraflar daha iyi sonuç verir.</p>
-<input id="file" type="file" accept="image/*" capture="environment">
-<button class="primary" id="choose">📷 Fotoğraf çek / görsel seç</button>
-<img id="preview" alt="Fatura önizlemesi">
-<div class="progress"><div class="bar" id="bar"></div></div>
-<div id="status" aria-live="polite">Hazır.</div>
-</section>
-
-<section class="panel" id="editor">
-<h2>Okunan bilgileri kontrol et</h2>
-<p class="hint">OCR her faturada kusursuz sonuç vermeyebilir. Excel'e eklemeden önce alanları kontrol et.</p>
-<div class="grid2">
-<div><label>Fatura tarihi</label><input id="date" placeholder="GG.AA.YYYY"></div>
-<div><label>Fatura numarası</label><input id="number" placeholder="INV-001"></div>
-</div>
-<label>Firma / Tedarikçi</label><input id="supplier" placeholder="Firma adı">
-<label>Fatura içeriği / açıklama</label><textarea id="description" rows="3" placeholder="Mal veya hizmet açıklaması"></textarea>
-<div class="grid2">
-<div><label>KDV hariç tutar</label><input id="net" inputmode="decimal" placeholder="0,00"></div>
-<div><label>KDV tutarı</label><input id="vat" inputmode="decimal" placeholder="0,00"></div>
-</div>
-<div class="grid2">
-<div><label>Genel toplam</label><input id="total" inputmode="decimal" placeholder="0,00"></div>
-<div><label>Para birimi</label><select id="currency"><option>TRY</option><option>USD</option><option>EUR</option><option>GBP</option><option>Other</option></select></div>
-</div>
-<div class="actions"><button class="secondary" id="cancel">Vazgeç</button><button class="primary" id="save">Faturayı ekle</button></div>
-</section>
-
-<section class="panel">
-<h2>Fatura listesi</h2><div id="list" class="hint">Henüz fatura eklenmedi.</div>
-<div class="actions"><button class="green" id="export">⬇ Excel indir</button><button class="secondary" id="clear">Listeyi temizle</button></div>
-<p class="hint">Liste bu ilk sürümde yalnızca açık oturumda tutulur. Sayfayı yenilemeden Excel'i indir.</p>
-</section>
-
-<section class="panel">
-<h2>Gizlilik ve MVP notları</h2>
-<p class="hint">OCR tarayıcı içinde Tesseract.js ile çalışır; fotoğraf bir OCR API'sine gönderilmez. İlk açılışta OCR ve Excel kütüphaneleri internetten yüklenir. Bu prototipte PDF okuma, kalıcı arşiv ve bulut senkronizasyonu henüz yoktur.</p>
-</section>
-</main>
-<footer style="text-align:center;color:#687789;font-size:11px;padding:5px 20px 25px">Fatura Takip MVP · İlk prototip</footer>
-
-<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+:root{--navy:#142b45;--blue:#2463eb;--bg:#f3f6fa;--ink:#172435;--muted:#687789;--line:#dce3eb;--green:#147d52;--amber:#946200}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}header{background:var(--navy);color:white;padding:calc(18px + env(safe-area-inset-top)) 18px 20px}header h1{font-size:22px;margin:0 0 5px}header p{margin:0;color:#c8d5e4;font-size:13px}main{max-width:760px;margin:auto;padding:16px 14px 40px}.panel{background:white;border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px;box-shadow:0 3px 12px #142b4508}.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat{background:#f6f8fb;border-radius:12px;padding:12px}.stat b{display:block;font-size:23px;color:var(--navy)}.stat span{font-size:12px;color:var(--muted)}h2{font-size:17px;margin:0 0 12px}.hint{font-size:13px;color:var(--muted);line-height:1.45}button{border:0;border-radius:11px;padding:13px 15px;font-size:15px;font-weight:650;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px}.primary{background:var(--blue);color:white;width:100%}.secondary{background:#edf2f8;color:var(--navy)}.green{background:var(--green);color:white;width:100%}.danger{background:#fff0f0;color:#a32626}input,select,textarea{width:100%;border:1px solid var(--line);border-radius:9px;padding:11px;font:inherit;background:white;color:var(--ink)}label{font-size:12px;font-weight:650;color:#526174;display:block;margin:10px 0 5px}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}#file{display:none}.progress{height:7px;background:#e8edf4;border-radius:20px;overflow:hidden;margin-top:10px}.bar{height:100%;width:0;background:var(--blue);transition:width .2s}#status{font-size:13px;color:var(--muted);margin-top:9px;min-height:18px}.invoice{border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:9px}.invoice strong{display:block}.invoice small{color:var(--muted)}#preview{max-width:100%;max-height:220px;border-radius:8px;margin-top:10px;display:none}#editor{display:none}.warn{color:var(--amber);font-size:12px;margin-top:5px}.confidence{font-size:12px;color:var(--muted);margin:8px 0}.pill{display:inline-block;padding:3px 8px;border-radius:20px;background:#fff4d6;color:#805600;font-size:11px;font-weight:700}.field-note{font-size:11px;color:var(--muted);margin-top:3px}@media(min-width:600px){main{padding-top:22px}}
+</style></head>
+<body><header><h1>Fatura Takip <span style="font-size:12px;color:#c8d5e4">V2</span></h1><p>Faturalarını tara, bilgileri kontrol et, Excel'e aktar.</p></header><main>
+<section class="panel"><div class="stats"><div class="stat"><b id="count">0</b><span>Eklenen belge</span></div><div class="stat"><b id="sum">0,00</b><span>Toplam (farklı para birimleri karışabilir)</span></div></div></section>
+<section class="panel"><h2>Yeni fatura / fiş ekle</h2><p class="hint">Belgenin tamamı görünecek şekilde fotoğraf çek veya galeriden görsel seç. Düz, net ve iyi aydınlatılmış fotoğraf daha iyi sonuç verir.</p><input id="file" type="file" accept="image/*" capture="environment"><button class="primary" id="choose">📷 Fotoğraf çek / görsel seç</button><img id="preview" alt="Belge önizlemesi"><div class="progress"><div class="bar" id="bar"></div></div><div id="status" aria-live="polite">Hazır.</div><div class="confidence" id="ocrInfo"></div></section>
+<section class="panel" id="editor"><h2>Okunan bilgileri kontrol et</h2><p class="hint">Otomatik okuma öneridir. Özellikle toplam, KDV ve tarih alanlarını belgeyle karşılaştır.</p>
+<div class="grid2"><div><label>Belge tarihi</label><input id="date" placeholder="GG.AA.YYYY"></div><div><label>Fatura / fiş numarası</label><input id="number" placeholder="Fatura veya fiş no"></div></div>
+<label>Firma / Tedarikçi</label><input id="supplier" placeholder="Firma adı"><label>Belge / ürün açıklaması</label><textarea id="description" rows="3" placeholder="Mal veya hizmet açıklaması"></textarea>
+<div class="grid2"><div><label>KDV hariç tutar</label><input id="net" inputmode="decimal" placeholder="0,00"></div><div><label>KDV tutarı</label><input id="vat" inputmode="decimal" placeholder="0,00"></div></div>
+<div class="grid2"><div><label>Genel toplam / ödenecek</label><input id="total" inputmode="decimal" placeholder="0,00"><div id="totalWarn" class="warn"></div></div><div><label>Para birimi</label><select id="currency"><option>TRY</option><option>USD</option><option>EUR</option><option>GBP</option><option>Other</option></select></div></div>
+<div class="actions"><button class="secondary" id="cancel">Vazgeç</button><button class="primary" id="save">Belgeyi ekle</button></div></section>
+<section class="panel"><h2>Belge listesi</h2><div id="list" class="hint">Henüz belge eklenmedi.</div><div class="actions"><button class="green" id="export">⬇ Excel indir</button><button class="secondary" id="clear">Listeyi temizle</button></div><p class="hint">V2 belgeleri bu cihazın tarayıcısında saklar. Aynı cihaz ve tarayıcıda tekrar açtığında liste korunur. Tarayıcı verilerini silersen kayıtlar da silinir.</p></section>
+<section class="panel"><h2>V2 hakkında</h2><p class="hint">OCR tarayıcıda çalışır; belge görüntüsü harici bir OCR servisine gönderilmez. İlk OCR kullanımı için internet gerekir. PDF desteği ve cihazlar arası bulut senkronizasyonu bu sürümde yoktur. Excel dosyasını düzenli olarak indirip yedekle.</p></section></main>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script><script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script>
-const $=id=>document.getElementById(id);let invoices=[];
+const $=id=>document.getElementById(id);let invoices=[];let worker=null;
 function status(s,p=0){$('status').textContent=s;$('bar').style.width=p+'%'}
-function amount(s){if(!s)return '';let x=s.replace(/[^0-9,.-]/g,'');if(x.includes(',')&&x.includes('.')){x=x.lastIndexOf(',')>x.lastIndexOf('.')?x.replace(/\./g,'').replace(',','.'):x.replace(/,/g,'')}else{x=x.replace(',','.')}let n=Number(x);return Number.isFinite(n)?n.toFixed(2):''}
-function extract(text){
- const lines=text.split(/\r?\n/).map(x=>x.replace(/\s+/g,' ').trim()).filter(Boolean),all=lines.join(' ');
- const dm=all.match(/\b(\d{1,2}[./-]\d{1,2}[./-]\d{2,4}|\d{4}[./-]\d{1,2}[./-]\d{1,2})\b/);
- const nm=all.match(/(?:fatura\s*(?:no|numaras[ıi])|invoice\s*(?:no|number|#)|inv\s*#?)\s*[:#.-]?\s*([A-Z0-9/-]{3,})/i);
- const findLine=re=>lines.find(x=>re.test(x));
- const getEnd=s=>{if(!s)return '';let m=s.match(/([\d][\d.,]*)\s*(?:₺|TL|TRY|USD|EUR|GBP)?\s*$/i)||s.match(/(?:₺|TL|TRY|USD|EUR|GBP|\$|€|£)\s*([\d.,]+)/i);return m?amount(m[1]):''};
- let currency=/\bUSD\b|\$/.test(all)?'USD':/\bEUR\b|€/.test(all)?'EUR':/\bGBP\b|£/.test(all)?'GBP':'TRY';
- let total=getEnd(findLine(/genel toplam|ödenecek tutar|toplam tutar|grand total|amount due|total due|total/i));
- if(!total){let ms=[...all.matchAll(/(?:₺|TRY|TL|USD|EUR|GBP|\$|€|£)\s*([\d.,]+)|([\d.,]+)\s*(?:₺|TRY|TL|USD|EUR|GBP)/gi)];if(ms.length)total=amount(ms[ms.length-1][1]||ms[ms.length-1][2])}
- return {date:dm?dm[1]:'',number:nm?nm[1]:'',supplier:lines.find(x=>x.length>3&&!/fatura|invoice|vergi|tax|adres|address|telefon|phone|tarih|date/i.test(x))||'',description:lines.filter(x=>/hizmet|malzeme|service|description|ürün|product|quantity|miktar/i.test(x)).slice(0,5).join(' | '),net:getEnd(findLine(/ara toplam|mal hizmet toplam|subtotal|net amount/i)),vat:getEnd(findLine(/kdv|vat|tax/i)),total,currency};
-}
-function fill(d){for(let k of ['date','number','supplier','description','net','vat','total','currency'])$(k).value=d[k]|| (k==='currency'?'TRY':'')}
+function norm(s){return (s||'').normalize('NFKC').replace(/[₺]/g,' TL ').replace(/[£]/g,' GBP ').replace(/[€]/g,' EUR ').replace(/\s+/g,' ').trim()}
+function parseAmount(raw){if(!raw)return '';let x=raw.replace(/[^0-9,.-]/g,'');if(!x)return '';let comma=x.lastIndexOf(','),dot=x.lastIndexOf('.');if(comma>-1&&dot>-1){x=comma>dot?x.replace(/\./g,'').replace(',','.'):x.replace(/,/g,'')}else if(comma>-1){let tail=x.length-comma-1;x=tail===2?x.replace(/\./g,'').replace(',','.'):x.replace(/,/g,'')}else if(dot>-1){let tail=x.length-dot-1;if(tail===3)x=x.replace(/\./g,'');}let n=Number(x);return Number.isFinite(n)?n.toFixed(2):''}
+function moneyOnLine(line){let s=line.replace(/\b(?:VAT|KDV)\s*(?:RATE|ORANI)?\s*[:%]?\s*\d{1,2}(?:[.,]\d+)?\s*%?/ig,' ');let matches=[...s.matchAll(/(?:₺|TL\b|TRY\b|USD\b|EUR\b|GBP\b|\$|€|£)\s*(-?\d[\d.,]*)|(-?\d[\d.,]*)\s*(?:₺|TL\b|TRY\b|USD\b|EUR\b|GBP\b|\$|€|£)/ig)];if(matches.length){let m=matches[matches.length-1];return parseAmount(m[1]||m[2])}let nums=[...s.matchAll(/(?<![\w/])\d[\d.,]{1,}(?![\w/])/g)];return nums.length?parseAmount(nums[nums.length-1][0]):''}
+function detectCurrency(text){if(/£|\bGBP\b/i.test(text))return 'GBP';if(/€|\bEUR\b/i.test(text))return 'EUR';if(/\$|\bUSD\b/i.test(text))return 'USD';if(/₺|\bTRY\b|\bTL\b/i.test(text))return 'TRY';return 'TRY'}
+function labelled(lines,patterns,exclude=[]){for(let line of lines){if(patterns.some(r=>r.test(line))&&!exclude.some(r=>r.test(line))){let v=moneyOnLine(line);if(v)return {value:v,line}}}return {value:'',line:''}}
+function extract(text){let lines=text.split(/\r?\n/).map(x=>x.replace(/[|]/g,' ').replace(/\s+/g,' ').trim()).filter(x=>x.length>1);let all=lines.join(' ');let dateMatches=[...all.matchAll(/\b(\d{1,2}[./-]\d{1,2}[./-]\d{2,4}|\d{4}[./-]\d{1,2}[./-]\d{1,2})\b/g)];let date=dateMatches.length?dateMatches[dateMatches.length-1][1]:'';
+let noLine=lines.find(x=>/(?:fatura|invoice|receipt|fis|fiş)\s*(?:no|number|numara|#)?\s*[:#.-]?\s*[A-Z0-9/-]{3,}/i.test(x));let nm=noLine&&noLine.match(/(?:fatura|invoice|receipt|fis|fiş)\s*(?:no|number|numara|#)?\s*[:#.-]?\s*([A-Z0-9/-]{3,})/i);let number=nm?nm[1]:'';
+let total=labelled(lines,[/grand\s*total/i,/gross\s*total/i,/br[uü]t\s*toplam/i,/genel\s*toplam/i,/amount\s*due/i,/total\s*due/i,/\btotal\b/i,/ödenecek\s*tutar/i,/toplam\s*tutar/i],[/sub\s*total/i,/net\s*total/i,/vat|kdv|tax/i,/rate/i,/items?/i,/total\s*(?:vat|tax)/i]);
+let net=labelled(lines,[/net\s*total/i,/net\s*amount/i,/net\s*toplam/i,/kdv\s*hari[cç]/i,/ara\s*toplam/i,/sub\s*total/i,/mal.?hizmet\s*toplam/i],[/grand|gross|br[uü]t|genel/i]);
+let vat=labelled(lines,[/\bvat\b/i,/k\.?d\.?v\.?/i,/tax\s*(?:amount)?/i],[/rate|oran/i]);
+if(!vat.value){let vline=lines.find(x=>/k\.?d\.?v\.?|\bvat\b|tax/i.test(x)&&/\d/.test(x));if(vline)vat={value:moneyOnLine(vline),line:vline};}
+// Some restaurant receipts print the VAT breakdown on a separate percentage row: rate, taxable goods, VAT amount.
+if(!vat.value){let row=lines.find(x=>/\b\d{1,2}(?:[.,]\d+)?\s*%/.test(x)&&/\d[\d.,]+/.test(x));if(row){let nums=[...row.matchAll(/\d[\d.,]+/g)].map(m=>m[0]);if(nums.length>=3)vat={value:parseAmount(nums[nums.length-1]),line:row};}}
+// For receipt layouts, select the strongest explicitly labelled gross/total line. Never default to the last currency amount.
+let supplier=lines.slice(0,8).find(x=>x.length>3&&!/(street|road|st\.?$|tel\.?|phone|www\.|vat no|tax|invoice|receipt|fatura|fiş|fis|date|tarih|\d{4,})/i.test(x))||'';
+let desc=lines.filter(x=>/(?:steak|coffee|meal|parking|park bileti|ürün|product|service|hizmet|quantity|miktar|pint|flatiron)/i.test(x)).slice(0,8).join(' | ');
+return {date,number,supplier,description:desc,net:net.value,vat:vat.value,total:total.value,currency:detectCurrency(all),totalSource:total.line,netSource:net.line,vatSource:vat.line};}
+function preprocess(file){return new Promise((resolve,reject)=>{let img=new Image(),url=URL.createObjectURL(file);img.onload=()=>{let scale=Math.min(3,Math.max(2,2400/Math.max(img.width,img.height)));let w=Math.round(img.width*scale),h=Math.round(img.height*scale);let c=document.createElement('canvas');c.width=w;c.height=h;let ctx=c.getContext('2d',{willReadFrequently:true});ctx.drawImage(img,0,0,w,h);let id=ctx.getImageData(0,0,w,h),d=id.data;for(let i=0;i<d.length;i+=4){let g=.299*d[i]+.587*d[i+1]+.114*d[i+2];let v=Math.max(0,Math.min(255,(g-128)*1.45+128));d[i]=d[i+1]=d[i+2]=v;}ctx.putImageData(id,0,0);let gray=c;let bw=document.createElement('canvas');bw.width=w;bw.height=h;let bctx=bw.getContext('2d',{willReadFrequently:true});bctx.drawImage(gray,0,0);let bi=bctx.getImageData(0,0,w,h),bd=bi.data;for(let i=0;i<bd.length;i+=4){let v=(.299*bd[i]+.587*bd[i+1]+.114*bd[i+2])>165?255:0;bd[i]=bd[i+1]=bd[i+2]=v;}bctx.putImageData(bi,0,0);URL.revokeObjectURL(url);resolve([gray,bw]);};img.onerror=reject;img.src=url;});}
+async function runOCR(file){if(!window.Tesseract)throw Error('OCR kütüphanesi yüklenemedi.');if(!worker){status('Türkçe ve İngilizce OCR motoru hazırlanıyor…',5);worker=await Tesseract.createWorker('tur+eng',1,{logger:m=>{if(m.status==='recognizing text')status('OCR çalışıyor… '+Math.round(m.progress*100)+'%',Math.round(m.progress*100))}});}let canvases=await preprocess(file),best=null;let modes=['6','11'];for(let i=0;i<canvases.length;i++){for(let mode of modes){await worker.setParameters({tessedit_pageseg_mode:mode,preserve_interword_spaces:'1'});let r=await worker.recognize(canvases[i]);let d=extract(r.data.text);let score=(r.data.confidence||0)+ (d.total?18:0)+(d.date?4:0)+(d.supplier?3:0)+(d.number?3:0)+(d.vat?2:0);if(!best||score>best.score)best={score,data:r.data,fields:d,mode,variant:i};}}return best;}
+function fill(d){for(let k of ['date','number','supplier','description','net','vat','total','currency'])$(k).value=d[k]|| (k==='currency'?'TRY':'');$('totalWarn').textContent=d.total?'Toplam adayı: '+(d.totalSource||'etiketli tutar'):'Toplam güvenilir biçimde bulunamadı; lütfen elle gir.'}
 function form(){return Object.fromEntries(['date','number','supplier','description','net','vat','total','currency'].map(k=>[k,$(k).value.trim()]))}
-function render(){
- $('count').textContent=invoices.length;
- $('sum').textContent=invoices.reduce((a,x)=>a+(Number(x.total)||0),0).toLocaleString('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2});
- $('list').innerHTML='';
- if(!invoices.length){$('list').textContent='Henüz fatura eklenmedi.';return}
- invoices.forEach((x,i)=>{let d=document.createElement('div');d.className='invoice';let b=document.createElement('strong');b.textContent=(x.supplier||'İsimsiz firma')+' · '+(x.total||'Tutar yok')+' '+x.currency;let sm=document.createElement('small');sm.textContent=[x.date,x.number].filter(Boolean).join(' · ')||'Tarih / numara girilmedi';let del=document.createElement('button');del.className='danger';del.textContent='Sil';del.style.marginTop='8px';del.onclick=()=>{invoices.splice(i,1);render()};d.append(b,sm,del);$('list').append(d)});
-}
-$('choose').onclick=()=>$('file').click();
-$('file').onchange=async e=>{
- const f=e.target.files[0];if(!f)return;
- if(!f.type.startsWith('image/')){status('Bu sürümde yalnızca fotoğraf veya görsel dosyası destekleniyor. PDF desteği sonraki sürüme eklenebilir.');return}
- $('preview').src=URL.createObjectURL(f);$('preview').style.display='block';$('editor').style.display='block';fill({});
- if(!window.Tesseract){status('OCR kütüphanesi yüklenemedi. İnternet bağlantısını kontrol et.');return}
- try{status('Fatura okunuyor…',5);let r=await Tesseract.recognize(f,'tur+eng',{logger:m=>{if(m.status==='recognizing text')status('Fatura okunuyor… '+Math.round(m.progress*100)+'%',Math.round(m.progress*100))}});fill(extract(r.data.text));status('Okuma tamamlandı. Alanları kontrol edip kaydedebilirsin.',100)}
- catch(err){status('Otomatik okuma başarısız. Bilgileri elle girebilirsin.')}
-};
-$('save').onclick=()=>{let x=form();if(!x.total&&!x.number&&!x.supplier&&!confirm('Bilgiler büyük ölçüde boş. Yine de eklemek istiyor musun?'))return;invoices.push(x);render();$('editor').style.display='none';$('preview').style.display='none';$('file').value='';status('Fatura listeye eklendi.',100)};
-$('cancel').onclick=()=>{$('editor').style.display='none';$('preview').style.display='none';$('file').value='';status('Hazır.')};
-$('clear').onclick=()=>{if(confirm('Listedeki tüm faturalar silinsin mi?')){invoices=[];render();status('Liste temizlendi.')}};
-$('export').onclick=()=>{if(!invoices.length){alert('Önce en az bir fatura ekle.');return}if(!window.XLSX){alert('Excel kütüphanesi yüklenemedi. İnternet bağlantısını kontrol et.');return}
- let rows=invoices.map((x,i)=>({'Sıra':i+1,'Fatura Tarihi':x.date,'Fatura No':x.number,'Firma / Tedarikçi':x.supplier,'Fatura İçeriği':x.description,'KDV Hariç Tutar':x.net,'KDV Tutarı':x.vat,'Genel Toplam':x.total,'Para Birimi':x.currency}));
- let ws=XLSX.utils.json_to_sheet(rows);ws['!cols']=[{wch:8},{wch:16},{wch:18},{wch:28},{wch:45},{wch:18},{wch:15},{wch:18},{wch:12}];let wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Faturalar');XLSX.writeFile(wb,'Fatura_Takip.xlsx')};
-if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
-render();
-</script>
-</body></html>
+function render(){ $('count').textContent=invoices.length;$('sum').textContent=invoices.reduce((a,x)=>a+(Number(x.total)||0),0).toLocaleString('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2});$('list').innerHTML='';if(!invoices.length){$('list').textContent='Henüz belge eklenmedi.';return}invoices.forEach((x,i)=>{let d=document.createElement('div');d.className='invoice';let b=document.createElement('strong');b.textContent=(x.supplier||'İsimsiz firma')+' · '+(x.total||'Tutar yok')+' '+x.currency;let sm=document.createElement('small');sm.textContent=[x.date,x.number].filter(Boolean).join(' · ')||'Tarih / numara girilmedi';let del=document.createElement('button');del.className='danger';del.textContent='Sil';del.style.marginTop='8px';del.onclick=()=>{invoices.splice(i,1);persist();render()};d.append(b,sm,del);$('list').append(d)});}
+function persist(){try{localStorage.setItem('faturaTakipV2',JSON.stringify(invoices))}catch(e){status('Cihaz depolaması dolu olabilir. Excel yedeği indir.',0)}}
+try{invoices=JSON.parse(localStorage.getItem('faturaTakipV2')||'[]')}catch(e){invoices=[]}
+$('choose').onclick=()=>$('file').click();$('file').onchange=async e=>{let f=e.target.files[0];if(!f)return;if(!f.type.startsWith('image/')){status('Bu sürümde fotoğraf veya görsel destekleniyor; PDF henüz desteklenmiyor.');return}$('preview').src=URL.createObjectURL(f);$('preview').style.display='block';$('editor').style.display='block';fill({});$('ocrInfo').textContent='';try{status('Fotoğraf iyileştiriliyor…',3);let r=await runOCR(f);fill(r.fields);$('ocrInfo').textContent='OCR güven skoru: '+Math.round(r.data.confidence||0)+' / 100 · '+(r.variant===0?'Kontrastlı gri görüntü':'Siyah-beyaz görüntü')+' · Sayfa modu '+r.mode;status('Okuma tamamlandı. Alanları belgeyle karşılaştırıp kaydet.',100)}catch(err){console.error(err);status('Otomatik okuma başarısız. Bilgileri elle girebilirsin.');}};
+$('save').onclick=()=>{let x=form();if(!x.total&&!x.number&&!x.supplier&&!confirm('Bilgiler büyük ölçüde boş. Yine de eklemek istiyor musun?'))return;invoices.push(x);persist();render();$('editor').style.display='none';$('preview').style.display='none';$('file').value='';status('Belge kaydedildi.');};$('cancel').onclick=()=>{$('editor').style.display='none';$('preview').style.display='none';$('file').value='';status('Hazır.')};$('clear').onclick=()=>{if(confirm('Listedeki tüm belgeler silinsin mi?')){invoices=[];persist();render();status('Liste temizlendi.')}};
+$('export').onclick=()=>{if(!invoices.length){alert('Önce en az bir belge ekle.');return}if(!window.XLSX){alert('Excel kütüphanesi yüklenemedi.');return}let rows=invoices.map((x,i)=>({'Sıra':i+1,'Belge Tarihi':x.date,'Fatura / Fiş No':x.number,'Firma / Tedarikçi':x.supplier,'Belge İçeriği':x.description,'KDV Hariç Tutar':x.net,'KDV Tutarı':x.vat,'Genel Toplam':x.total,'Para Birimi':x.currency}));let ws=XLSX.utils.json_to_sheet(rows);ws['!cols']=[{wch:8},{wch:16},{wch:18},{wch:28},{wch:45},{wch:18},{wch:15},{wch:18},{wch:12}];let wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Belgeler');XLSX.writeFile(wb,'Fatura_Takip_V2.xlsx')};
+if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});render();
+</script></body></html>
